@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Health Solapur – Municipal Dashboard</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Animate.css -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Leaflet MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <div class="brand-icon me-3">
+        <i class="bi bi-hospital"></i>
+      </div>
+      <div>
+        <h1 class="h5 mb-0 fw-bold">Solapur Municipal Corporation</h1>
+        <small class="text-white-50">Smart Public Health Management Dashboard</small>
+      </div>
+    </a>
+    
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="#overview"><i class="bi bi-graph-up me-1"></i>Overview</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#heatmap"><i class="bi bi-geo-alt me-1"></i>Heatmap</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#analytics"><i class="bi bi-pie-chart me-1"></i>Analytics</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#hospital"><i class="bi bi-building me-1"></i>Hospitals</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#requests"><i class="bi bi-list-check me-1"></i>Requests</a>
+        </li>
+        <li class="nav-item ms-2">
+          <a class="nav-link btn btn-light btn-sm text-primary px-3" href="#actions">
+            <i class="bi bi-exclamation-triangle me-1"></i>Emergency
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ALERT BANNER -->
+<div class="alert-banner bg-warning-subtle border-bottom border-warning">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center py-2">
+      <span class="pulse-dot bg-danger me-3"></span>
+      <i class="bi bi-megaphone-fill text-warning me-2"></i>
+      <span class="fw-medium">Active Alert:</span>
+      <span class="ms-2">Dengue outbreak detected in Ward 3 & Ward 5. Immediate fumigation scheduled.</span>
+      <button class="btn btn-sm btn-outline-warning ms-auto">View Details</button>
+    </div>
+  </div>
+</div>
+
+<main class="main-content">
+  <div class="container-fluid px-4 py-4">
+
+    <!-- STATS OVERVIEW -->
+    <section id="overview" class="mb-4">
+      <div class="row g-4">
+        <!-- Active Cases -->
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card card border-0 shadow-sm h-100 animate__animated animate__fadeInUp">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <p class="text-muted mb-1 text-uppercase small fw-medium">Active Cases</p>
+                  <h2 class="mb-0 fw-bold" id="cases">0</h2>
+                  <div class="trend-indicator trend-up mt-2">
+                    <i class="bi bi-arrow-up-short"></i>
+                    <span>+12% from last week</span>
+                  </div>
+                </div>
+                <div class="stat-icon bg-primary-subtle text-primary">
+                  <i class="bi bi-activity"></i>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+              <div class="progress" style="height: 4px;">
+                <div class="progress-bar bg-primary" style="width: 75%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- High Risk Zones -->
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card card border-0 shadow-sm h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <p class="text-muted mb-1 text-uppercase small fw-medium">High Risk Zones</p>
+                  <h2 class="mb-0 fw-bold text-danger" id="zones">0</h2>
+                  <div class="trend-indicator trend-down mt-2">
+                    <i class="bi bi-arrow-down-short"></i>
+                    <span>-2 from yesterday</span>
+                  </div>
+                </div>
+                <div class="stat-icon bg-danger-subtle text-danger pulse-animation">
+                  <i class="bi bi-exclamation-triangle"></i>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+              <div class="progress" style="height: 4px;">
+                <div class="progress-bar bg-danger" style="width: 45%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Pending Requests -->
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card card border-0 shadow-sm h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <p class="text-muted mb-1 text-uppercase small fw-medium">Pending Requests</p>
+                  <h2 class="mb-0 fw-bold text-warning">9</h2>
+                  <div class="mt-2">
+                    <span class="badge bg-danger-subtle text-danger me-1">3 Critical</span>
+                    <span class="badge bg-warning-subtle text-warning">6 Normal</span>
+                  </div>
+                </div>
+                <div class="stat-icon bg-warning-subtle text-warning">
+                  <i class="bi bi-clock-history"></i>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+              <div class="progress" style="height: 4px;">
+                <div class="progress-bar bg-warning" style="width: 60%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Available Beds -->
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card card border-0 shadow-sm h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <p class="text-muted mb-1 text-uppercase small fw-medium">Available Beds</p>
+                  <h2 class="mb-0 fw-bold text-success" id="totalBeds">48</h2>
+                  <div class="mt-2">
+                    <span class="text-muted small">out of 80 total beds</span>
+                  </div>
+                </div>
+                <div class="stat-icon bg-success-subtle text-success">
+                  <i class="bi bi-hospital"></i>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+              <div class="progress" style="height: 4px;">
+                <div class="progress-bar bg-success" style="width: 60%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEAFLET HEATMAP -->
+    <section id="heatmap" class="mb-4">
+      <div class="card border-0 shadow-sm animate__animated animate__fadeIn">
+        <div class="card-header bg-transparent border-0 pb-0">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="card-title mb-0 fw-semibold">
+              <i class="bi bi-geo-alt text-primary me-2"></i>City-wide Infection Heatmap
+              <span class="live-indicator ms-2">
+                <span class="live-dot"></span> Live
+              </span>
+            </h5>
+            <div class="d-flex gap-2 flex-wrap">
+              <div class="btn-group btn-group-sm" role="group">
+                <input type="checkbox" class="btn-check" id="layerHeatmap" checked>
+                <label class="btn btn-outline-primary" for="layerHeatmap">
+                  <i class="bi bi-fire me-1"></i>Heatmap
+                </label>
+                <input type="checkbox" class="btn-check" id="layerMarkers" checked>
+                <label class="btn btn-outline-primary" for="layerMarkers">
+                  <i class="bi bi-geo-alt me-1"></i>Cases
+                </label>
+                <input type="checkbox" class="btn-check" id="layerHospitals" checked>
+                <label class="btn btn-outline-primary" for="layerHospitals">
+                  <i class="bi bi-hospital me-1"></i>Hospitals
+                </label>
+                <input type="checkbox" class="btn-check" id="layerWards" checked>
+                <label class="btn btn-outline-primary" for="layerWards">
+                  <i class="bi bi-bounding-box me-1"></i>Wards
+                </label>
+              </div>
+              <select class="form-select form-select-sm" id="diseaseFilter" style="width: auto;">
+                <option value="all">All Diseases</option>
+                <option value="dengue">Dengue</option>
+                <option value="malaria">Malaria</option>
+                <option value="viral">Viral Fever</option>
+              </select>
+              <button class="btn btn-sm btn-primary" id="refreshMap">
+                <i class="bi bi-arrow-repeat"></i> Refresh
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-lg-9">
+              <div id="map" class="leaflet-map"></div>
+            </div>
+            <div class="col-lg-3">
+              <div class="map-sidebar">
+                <!-- Map Legend -->
+                <div class="map-legend-card mb-3">
+                  <h6 class="fw-semibold mb-3">
+                    <i class="bi bi-palette me-2"></i>Infection Intensity
+                  </h6>
+                  <div class="legend-gradient mb-2">
+                    <div class="gradient-bar"></div>
+                    <div class="gradient-labels">
+                      <span>Low</span>
+                      <span>Medium</span>
+                      <span>High</span>
+                      <span>Critical</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Map Stats -->
+                <div class="map-stats-card mb-3">
+                  <h6 class="fw-semibold mb-3">
+                    <i class="bi bi-bar-chart me-2"></i>Quick Stats
+                  </h6>
+                  <div class="stat-item">
+                    <span class="stat-label">Total Hotspots</span>
+                    <span class="stat-value text-danger" id="totalHotspots">12</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-label">Active Hospitals</span>
+                    <span class="stat-value text-success" id="activeHospitals">3</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-label">Affected Wards</span>
+                    <span class="stat-value text-warning" id="affectedWards">6</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-label">Cases Today</span>
+                    <span class="stat-value text-primary" id="casesToday">18</span>
+                  </div>
+                </div>
+
+                <!-- Ward Quick View -->
+                <div class="ward-quick-view">
+                  <h6 class="fw-semibold mb-3">
+                    <i class="bi bi-crosshair me-2"></i>Selected Area
+                  </h6>
+                  <div id="selectedAreaInfo">
+                    <p class="text-muted small mb-0">Click on a ward or marker to view details</p>
+                  </div>
+                </div>
+
+                <!-- Marker Legend -->
+                <div class="marker-legend-card mt-3">
+                  <h6 class="fw-semibold mb-3">
+                    <i class="bi bi-pin-map me-2"></i>Markers
+                  </h6>
+                  <div class="marker-item">
+                    <span class="marker-icon hospital-marker"></span>
+                    <span>Hospital</span>
+                  </div>
+                  <div class="marker-item">
+                    <span class="marker-icon case-marker high"></span>
+                    <span>High Risk Case</span>
+                  </div>
+                  <div class="marker-item">
+                    <span class="marker-icon case-marker medium"></span>
+                    <span>Medium Risk Case</span>
+                  </div>
+                  <div class="marker-item">
+                    <span class="marker-icon case-marker low"></span>
+                    <span>Low Risk Case</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHARTS ROW -->
+    <section id="analytics" class="mb-4">
+      <div class="row g-4">
+        <!-- Disease Distribution Pie Chart -->
+        <div class="col-xl-4 col-lg-6">
+          <div class="card border-0 shadow-sm h-100 animate__animated animate__fadeInLeft">
+            <div class="card-header bg-transparent border-0 pb-0">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-semibold">
+                  <i class="bi bi-pie-chart text-primary me-2"></i>Disease Distribution
+                </h5>
+                <div class="dropdown">
+                  <button class="btn btn-sm btn-light" data-bs-toggle="dropdown">
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#">Export Data</a></li>
+                    <li><a class="dropdown-item" href="#">View Report</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="diseaseChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Ward-wise Cases Bar Chart -->
+        <div class="col-xl-8 col-lg-6">
+          <div class="card border-0 shadow-sm h-100 animate__animated animate__fadeInRight">
+            <div class="card-header bg-transparent border-0 pb-0">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-semibold">
+                  <i class="bi bi-bar-chart text-primary me-2"></i>Ward-wise Disease Cases
+                </h5>
+                <div class="btn-group btn-group-sm" role="group">
+                  <button type="button" class="btn btn-outline-primary active" id="btnWeek">Week</button>
+                  <button type="button" class="btn btn-outline-primary" id="btnMonth">Month</button>
+                  <button type="button" class="btn btn-outline-primary" id="btnYear">Year</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container-lg">
+                <canvas id="wardChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TREND CHART -->
+    <section class="mb-4">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-sm h-100 animate__animated animate__fadeIn">
+            <div class="card-header bg-transparent border-0 pb-0">
+              <h5 class="card-title mb-0 fw-semibold">
+                <i class="bi bi-graph-up-arrow text-primary me-2"></i>Cases Trend - Last 30 Days
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="chart-container-lg">
+                <canvas id="trendChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card border-0 shadow-sm h-100 animate__animated animate__fadeIn">
+            <div class="card-header bg-transparent border-0 pb-0">
+              <h5 class="card-title mb-0 fw-semibold">
+                <i class="bi bi-speedometer2 text-primary me-2"></i>Recovery Rate
+              </h5>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center">
+              <div class="chart-container">
+                <canvas id="recoveryChart"></canvas>
+              </div>
+              <div class="text-center mt-3">
+                <h3 class="fw-bold text-success mb-1">87.5%</h3>
+                <p class="text-muted small mb-0">Overall Recovery Rate</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISEASE & WARD TABLES -->
+    <section class="mb-4">
+      <div class="row g-4">
+        <!-- Disease Summary -->
+        <div class="col-lg-4">
+          <div class="card border-0 shadow-sm h-100 animate__animated animate__fadeInUp">
+            <div class="card-header bg-transparent border-0">
+              <h5 class="card-title mb-0 fw-semibold">
+                <i class="bi bi-virus text-primary me-2"></i>Disease-wise Active Cases
+              </h5>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover mb-0" id="diseaseTable">
+                  <!-- Populated by JS -->
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Ward Distribution -->
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-sm h-100 animate__animated animate__fadeInUp">
+            <div class="card-header bg-transparent border-0">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-semibold">
+                  <i class="bi bi-map text-primary me-2"></i>Ward-wise Disease Distribution
+                </h5>
+                <button class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-download me-1"></i>Export
+                </button>
+              </div>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover mb-0" id="wardTable">
+                  <!-- Populated by JS -->
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOSPITALS -->
+    <section id="hospital" class="mb-4">
+      <div class="card border-0 shadow-sm animate__animated animate__fadeIn">
+        <div class="card-header bg-transparent border-0">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 fw-semibold">
+              <i class="bi bi-building text-primary me-2"></i>Hospital Infrastructure & Case Load
+            </h5>
+            <div class="d-flex gap-2">
+              <input type="text" class="form-control form-control-sm" placeholder="Search hospitals..." style="width: 200px;">
+              <button class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Add Hospital
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row g-4" id="hospitalGrid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMERGENCY ALLOCATION -->
+    <section id="actions" class="mb-4">
+      <div class="card border-0 shadow-sm border-danger animate__animated animate__fadeIn">
+        <div class="card-header bg-danger-subtle border-0">
+          <h5 class="card-title mb-0 fw-semibold text-danger">
+            <i class="bi bi-exclamation-octagon me-2 pulse-animation"></i>Citizen Requests & Emergency Allocation
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-xl col-md-4 col-6">
+              <button class="action-btn w-100 btn-ambulance">
+                <div class="action-icon">
+                  <i class="bi bi-truck"></i>
+                </div>
+                <span class="action-label">Ambulance</span>
+                <span class="action-badge">3</span>
+              </button>
+            </div>
+            <div class="col-xl col-md-4 col-6">
+              <button class="action-btn w-100 btn-hospital">
+                <div class="action-icon">
+                  <i class="bi bi-hospital"></i>
+                </div>
+                <span class="action-label">Hospital Admission</span>
+                <span class="action-badge">5</span>
+              </button>
+            </div>
+            <div class="col-xl col-md-4 col-6">
+              <button class="action-btn w-100 btn-beds">
+                <div class="action-icon">
+                  <i class="bi bi-h-square"></i>
+                </div>
+                <span class="action-label">Bed Allocation</span>
+                <span class="action-badge">2</span>
+              </button>
+            </div>
+            <div class="col-xl col-md-4 col-6">
+              <button class="action-btn w-100 btn-medicine">
+                <div class="action-icon">
+                  <i class="bi bi-capsule"></i>
+                </div>
+                <span class="action-label">Medicine Shortage</span>
+                <span class="action-badge">4</span>
+              </button>
+            </div>
+            <div class="col-xl col-md-4 col-6">
+              <button class="action-btn w-100 btn-sample">
+                <div class="action-icon">
+                  <i class="bi bi-droplet"></i>
+                </div>
+                <span class="action-label">Sample Collection</span>
+                <span class="action-badge">6</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE REQUEST QUEUE -->
+    <section id="requests" class="mb-4">
+      <div class="card border-0 shadow-sm animate__animated animate__fadeIn">
+        <div class="card-header bg-transparent border-0">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="card-title mb-0 fw-semibold">
+              <i class="bi bi-list-task text-primary me-2"></i>Live Request Queue
+              <span class="live-indicator ms-2">
+                <span class="live-dot"></span> Live
+              </span>
+            </h5>
+            <div class="d-flex gap-2 flex-wrap">
+              <select class="form-select form-select-sm" style="width: auto;">
+                <option>All Types</option>
+                <option>Ambulance</option>
+                <option>Bed Request</option>
+                <option>Medicine</option>
+              </select>
+              <select class="form-select form-select-sm" style="width: auto;">
+                <option>All Status</option>
+                <option>Pending</option>
+                <option>In Progress</option>
+                <option>Resolved</option>
+              </select>
+              <button class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-funnel me-1"></i>Filter
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 request-table">
+              <thead class="table-light">
+                <tr>
+                  <th>Request ID</th>
+                  <th>Type</th>
+                  <th>Patient/Location</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Time</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="priority-critical">
+                  <td><code>#REQ1021</code></td>
+                  <td>
+                    <span class="request-type type-ambulance">
+                      <i class="bi bi-truck me-1"></i>Ambulance
+                    </span>
+                  </td>
+                  <td>
+                    <strong>Ramesh Patil</strong>
+                    <small class="d-block text-muted">Ward 5 – Budhwar Peth</small>
+                  </td>
+                  <td><span class="badge bg-danger animate__animated animate__pulse animate__infinite" >Critical</span></td>
+                  <td><span class="status-badge status-pending">Pending</span></td>
+                  <td><small>2 mins ago</small></td>
+                  <td>
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-success"><i class="bi bi-check-lg"></i> Assign</button>
+                      <button class="btn btn-outline-secondary"><i class="bi bi-eye"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="priority-high">
+                  <td><code>#REQ1022</code></td>
+                  <td>
+                    <span class="request-type type-bed">
+                      <i class="bi bi-h-square me-1"></i>Bed Request
+                    </span>
+                  </td>
+                  <td>
+                    <strong>Sunita Jadhav</strong>
+                    <small class="d-block text-muted">Ward 3 – Hotgi Road</small>
+                  </td>
+                  <td><span class="badge bg-warning text-dark">High</span></td>
+                  <td><span class="status-badge status-inprogress">In Progress</span></td>
+                  <td><small>15 mins ago</small></td>
+                  <td>
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-primary"><i class="bi bi-pencil"></i> Update</button>
+                      <button class="btn btn-outline-secondary"><i class="bi bi-eye"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>#REQ1023</code></td>
+                  <td>
+                    <span class="request-type type-medicine">
+                      <i class="bi bi-capsule me-1"></i>Medicine
+                    </span>
+                  </td>
+                  <td>
+                    <strong>PHC Akkalkot Road</strong>
+                    <small class="d-block text-muted">Ward 6 – Akkalkot Road</small>
+                  </td>
+                  <td><span class="badge bg-info">Medium</span></td>
+                  <td><span class="status-badge status-resolved">Resolved</span></td>
+                  <td><small>1 hour ago</small></td>
+                  <td>
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-outline-primary"><i class="bi bi-eye"></i> View</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>#REQ1024</code></td>
+                  <td>
+                    <span class="request-type type-sample">
+                      <i class="bi bi-droplet me-1"></i>Sample Collection
+                    </span>
+                  </td>
+                  <td>
+                    <strong>Amit Kulkarni</strong>
+                    <small class="d-block text-muted">Ward 4 – Vijapur Road</small>
+                  </td>
+                  <td><span class="badge bg-secondary">Low</span></td>
+                  <td><span class="status-badge status-pending">Pending</span></td>
+                  <td><small>30 mins ago</small></td>
+                  <td>
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-success"><i class="bi bi-check-lg"></i> Assign</button>
+                      <button class="btn btn-outline-secondary"><i class="bi bi-eye"></i></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted small">Showing 4 of 9 requests</span>
+            <nav>
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item"><a class="page-link" href="#">Next</a></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="main-footer">
+  <div class="container-fluid">
+    <div class="row py-5 px-4">
+      <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+        <div class="footer-brand mb-3">
+          <i class="bi bi-hospital-fill me-2"></i>
+          <span class="fw-bold">Solapur Municipal Corporation</span>
+        </div>
+        <p class="text-white-50 mb-3">
+          Public Health Department<br>
+          Siddheshwar Peth<br>
+          Solapur, Maharashtra – 413001
+        </p>
+        <div class="social-links">
+          <a href="#" class="social-link"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="social-link"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="social-link"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="social-link"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+      
+      <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+        <h6 class="text-white fw-bold mb-3">Quick Links</h6>
+        <ul class="footer-links">
+          <li><a href="#">Disease Surveillance</a></li>
+          <li><a href="#">Hospital Directory</a></li>
+          <li><a href="#">Health Guidelines</a></li>
+          <li><a href="#">Report an Issue</a></li>
+        </ul>
+      </div>
+      
+      <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+        <h6 class="text-white fw-bold mb-3">Contact Information</h6>
+        <ul class="footer-contact">
+          <li>
+            <i class="bi bi-telephone-fill me-2 text-danger"></i>
+            <span>Emergency: <strong>108</strong></span>
+          </li>
+          <li>
+            <i class="bi bi-headset me-2"></i>
+            <span>Control Room: +91 217 274 0300</span>
+          </li>
+          <li>
+            <i class="bi bi-envelope me-2"></i>
+            <span>healthdept@smcsolapur.gov.in</span>
+          </li>
+        </ul>
+      </div>
+      
+      <div class="col-lg-3 col-md-6">
+        <h6 class="text-white fw-bold mb-3">Emergency Helplines</h6>
+        <div class="helpline-card mb-2">
+          <span class="helpline-number">108</span>
+          <span class="helpline-label">Ambulance</span>
+        </div>
+        <div class="helpline-card mb-2">
+          <span class="helpline-number">1075</span>
+          <span class="helpline-label">COVID Helpline</span>
+        </div>
+        <div class="helpline-card">
+          <span class="helpline-number">104</span>
+          <span class="helpline-label">Health Advisory</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom py-3 px-4">
+      <div class="row align-items-center">
+        <div class="col-md-6 text-center text-md-start">
+          <p class="mb-0">© 2026 Solapur Municipal Corporation | Smart Public Health Management System</p>
+        </div>
+        <div class="col-md-6 text-center text-md-end">
+          <p class="mb-0 credit">
+            Made with <i class="bi bi-heart-fill text-danger"></i> by Team Azkaban
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Back to Top Button -->
+<button class="btn btn-primary btn-back-to-top" id="backToTop">
+  <i class="bi bi-arrow-up"></i>
+</button>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Leaflet Heat Plugin -->
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<!-- Leaflet MarkerCluster -->
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+<!-- Custom JS -->
+<script src="script.js"></script>
+</body>
+</html>
